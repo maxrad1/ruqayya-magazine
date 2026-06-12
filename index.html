@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رُقَيَّة تَدْعُو — صفحة التلوين</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #fdf6ee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    padding: 16px;
+  }
+  h1 {
+    font-size: 20px;
+    color: #5a3e2b;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  #coloring-canvas {
+    cursor: crosshair;
+    touch-action: none;
+    display: block;
+    border-radius: 14px;
+    border: 2px solid #d4b896;
+    background: white;
+    width: 100%;
+    max-width: 600px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 12px;
+    max-width: 620px;
+    width: 100%;
+  }
+  .color-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s;
+    flex-shrink: 0;
+  }
+  .color-btn:hover { transform: scale(1.15); }
+  .color-btn.active { border-color: #333; transform: scale(1.1); }
+  .tools {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .tool-btn {
+    padding: 7px 18px;
+    border-radius: 20px;
+    border: 1.5px solid #c0a07a;
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: #5a3e2b;
+    transition: all 0.15s;
+  }
+  .tool-btn:hover { background: #f0e0cc; }
+  .tool-btn.active { background: #5a3e2b; color: white; border-color: #5a3e2b; }
+  .hint {
+    font-size: 13px;
+    color: #9a7a5a;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🤲 رُقَيَّةُ تَدْعُو — لوّن معها!</h1>
+
+<p class="hint">اختاري لوناً ثم اضغطي على المنطقة لتلوينها</p>
+
+<div class="controls">
+  <button class="color-btn active" style="background:#1a1a1a;" data-color="#1a1a1a"></button>
+  <button class="color-btn" style="background:#8B4513;" data-color="#8B4513"></button>
+  <button class="color-btn" style="background:#D4956A;" data-color="#D4956A"></button>
+  <button class="color-btn" style="background:#E8C547;" data-color="#E8C547"></button>
+  <button class="color-btn" style="background:#C0392B;" data-color="#C0392B"></button>
+  <button class="color-btn" style="background:#E91E8C;" data-color="#E91E8C"></button>
+  <button class="color-btn" style="background:#8E44AD;" data-color="#8E44AD"></button>
+  <button class="color-btn" style="background:#2980B9;" data-color="#2980B9"></button>
+  <button class="color-btn" style="background:#27AE60;" data-color="#27AE60"></button>
+  <button class="color-btn" style="background:#F39C12;" data-color="#F39C12"></button>
+  <button class="color-btn" style="background:#ECF0F1; border:2px solid #ccc;" data-color="#ECF0F1"></button>
+  <button class="color-btn" style="background:#7f8c8d;" data-color="#7f8c8d"></button>
+</div>
+
+<div class="tools">
+  <button class="tool-btn active" id="btn-fill">تلوين</button>
+  <button class="tool-btn" id="btn-brush">فرشاة</button>
+  <button class="tool-btn" id="btn-eraser">ممحاة</button>
+  <button class="tool-btn" id="btn-clear">مسح الكل</button>
+</div>
+
+<canvas id="coloring-canvas" width="600" height="560"></canvas>
+
+<script>
+const canvas = document.getElementById('coloring-canvas');
+const ctx = canvas.getContext('2d');
+const W = 600, H = 560;
+
+let selectedColor = '#1a1a1a';
+let activeTool = 'fill';
+let isDrawing = false;
+
+function drawScene() {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  drawBackground();
+  drawRuqayya();
+  drawStars();
+  drawTitle();
+}
+
+function drawBackground() {
+  ctx.save();
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 400);
+  ctx.bezierCurveTo(150, 375, 300, 420, 450, 385);
+  ctx.bezierCurveTo(520, 375, 570, 395, 600, 400);
+  ctx.lineTo(600, 560);
+  ctx.lineTo(0, 560);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(520, 75, 52, 52, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(520, 55, 38, 0.3, Math.PI - 0.3);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRuqayya() {
+  ctx.save();
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 2.5;
+
+  ctx.beginPath();
+  ctx.ellipse(300, 150, 50, 60, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(250, 125);
+  ctx.bezierCurveTo(232, 85, 238, 55, 253, 46);
+  ctx.bezierCurveTo(268, 37, 285, 42, 300, 41);
+  ctx.bezierCurveTo(318, 42, 335, 37, 349, 48);
+  ctx.bezierCurveTo(362, 59, 368, 87, 350, 124);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(252, 205);
+  ctx.bezierCurveTo(235, 228, 228, 258, 225, 298);
+  ctx.bezierCurveTo(222, 340, 228, 368, 235, 392);
+  ctx.lineTo(365, 392);
+  ctx.bezierCurveTo(372, 368, 378, 340, 375, 298);
+  ctx.bezierCurveTo(372, 258, 365, 228, 348, 205);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(235, 392);
+  ctx.lineTo(220, 458);
+  ctx.lineTo(250, 458);
+  ctx.lineTo(260, 428);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(365, 392);
+  ctx.lineTo(380, 458);
+  ctx.lineTo(350, 458);
+  ctx.lineTo(340, 428);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(225, 468, 28, 11, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(375, 468, 28, 11, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(228, 268);
+  ctx.bezierCurveTo(192, 263, 168, 273, 163, 292);
+  ctx.bezierCurveTo(158, 312, 168, 327, 178, 332);
+  ctx.bezierCurveTo(188, 337, 208, 335, 218, 327);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(372, 268);
+  ctx.bezierCurveTo(408, 263, 432, 273, 437, 292);
+  ctx.bezierCurveTo(442, 312, 432, 327, 422, 332);
+  ctx.bezierCurveTo(412, 337, 392, 335, 382, 327);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(175, 315, 17, 21, -0.3, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(425, 315, 17, 21, 0.3, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(282, 170);
+  ctx.bezierCurveTo(287, 180, 296, 183, 300, 180);
+  ctx.bezierCurveTo(304, 183, 313, 180, 318, 170);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(285, 156, 6, 4, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(315, 156, 6, 4, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(277, 146);
+  ctx.bezierCurveTo(267, 144, 264, 148, 265, 152);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(323, 146);
+  ctx.bezierCurveTo(333, 144, 336, 148, 335, 152);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(292, 190);
+  ctx.bezierCurveTo(296, 196, 304, 196, 308, 190);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawStars() {
+  ctx.save();
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 1.5;
+  [[70,55],[130,30],[460,135],[390,45],[90,125],[540,200],[50,200]].forEach(([x,y]) => {
+    for (let i = 0; i < 5; i++) {
+      const a = (i * 4 * Math.PI / 5) - Math.PI / 2;
+      const b = ((i * 4 + 2) * Math.PI / 5) - Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 9 * Math.cos(a), y + 9 * Math.sin(a));
+      ctx.lineTo(x + 3.5 * Math.cos(b), y + 3.5 * Math.sin(b));
+      ctx.stroke();
+    }
+  });
+  ctx.restore();
+}
+
+function drawTitle() {
+  ctx.save();
+  ctx.font = 'bold 20px serif';
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 0.8;
+  ctx.textAlign = 'center';
+  ctx.strokeText('رُقَيَّةُ تَدْعُو', 300, 528);
+  ctx.restore();
+}
+
+function hexToRgb(hex) {
+  const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return r ? { r: parseInt(r[1], 16), g: parseInt(r[2], 16), b: parseInt(r[3], 16) } : null;
+}
+
+function floodFill(startX, startY, fillColor) {
+  const imageData = ctx.getImageData(0, 0, W, H);
+  const data = imageData.data;
+  const idx = (startY * W + startX) * 4;
+  const sr = data[idx], sg = data[idx+1], sb = data[idx+2], sa = data[idx+3];
+  const fc = hexToRgb(fillColor);
+  if (!fc) return;
+  if (sr === fc.r && sg === fc.g && sb === fc.b) return;
+  const tolerance = 30;
+  function match(i) {
+    return Math.abs(data[i]-sr)<tolerance && Math.abs(data[i+1]-sg)<tolerance &&
+           Math.abs(data[i+2]-sb)<tolerance && Math.abs(data[i+3]-sa)<tolerance;
+  }
+  const stack = [[startX, startY]];
+  const visited = new Uint8Array(W * H);
+  visited[startY * W + startX] = 1;
+  while (stack.length) {
+    const [cx, cy] = stack.pop();
+    const i = (cy * W + cx) * 4;
+    if (!match(i)) continue;
+    data[i] = fc.r; data[i+1] = fc.g; data[i+2] = fc.b; data[i+3] = 255;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => {
+      const nx = cx+dx, ny = cy+dy;
+      if (nx>=0 && nx<W && ny>=0 && ny<H && !visited[ny*W+nx]) {
+        visited[ny*W+nx] = 1;
+        stack.push([nx, ny]);
+      }
+    });
+  }
+  ctx.putImageData(imageData, 0, 0);
+}
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = W / rect.width;
+  const scaleY = H / rect.height;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: Math.floor((clientX - rect.left) * scaleX), y: Math.floor((clientY - rect.top) * scaleY) };
+}
+
+canvas.addEventListener('click', e => {
+  if (activeTool !== 'fill') return;
+  const {x, y} = getPos(e);
+  floodFill(x, y, selectedColor);
+});
+canvas.addEventListener('mousedown', e => {
+  if (activeTool === 'fill') return;
+  isDrawing = true;
+  const {x,y} = getPos(e);
+  ctx.beginPath(); ctx.moveTo(x,y);
+});
+canvas.addEventListener('mousemove', e => {
+  if (!isDrawing) return;
+  const {x,y} = getPos(e);
+  ctx.lineWidth = activeTool === 'eraser' ? 20 : 8;
+  ctx.strokeStyle = activeTool === 'eraser' ? '#ffffff' : selectedColor;
+  ctx.lineTo(x,y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,y);
+});
+canvas.addEventListener('mouseup', () => isDrawing = false);
+canvas.addEventListener('mouseleave', () => isDrawing = false);
+
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (activeTool === 'fill') { const {x,y}=getPos(e); floodFill(x,y,selectedColor); return; }
+  isDrawing = true;
+  const {x,y} = getPos(e);
+  ctx.beginPath(); ctx.moveTo(x,y);
+}, {passive:false});
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (!isDrawing) return;
+  const {x,y} = getPos(e);
+  ctx.lineWidth = activeTool === 'eraser' ? 20 : 8;
+  ctx.strokeStyle = activeTool === 'eraser' ? '#ffffff' : selectedColor;
+  ctx.lineTo(x,y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,y);
+}, {passive:false});
+canvas.addEventListener('touchend', () => isDrawing = false);
+
+document.querySelectorAll('.color-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedColor = btn.dataset.color;
+    if (activeTool === 'eraser') {
+      activeTool = 'fill';
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('btn-fill').classList.add('active');
+    }
+  });
+});
+document.getElementById('btn-fill').addEventListener('click', () => {
+  activeTool = 'fill';
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-fill').classList.add('active');
+});
+document.getElementById('btn-brush').addEventListener('click', () => {
+  activeTool = 'brush';
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-brush').classList.add('active');
+});
+document.getElementById('btn-eraser').addEventListener('click', () => {
+  activeTool = 'eraser';
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-eraser').classList.add('active');
+});
+document.getElementById('btn-clear').addEventListener('click', drawScene);
+
+drawScene();
+</script>
+</body>
+</html>
