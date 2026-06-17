@@ -1,0 +1,6 @@
+{
+  "name": "Ruqayya's Quiz",
+  "description": "An interactive Arabic quiz app for children with colorful visuals, sound effects, and animations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
